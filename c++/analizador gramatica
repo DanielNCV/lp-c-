@@ -1,0 +1,119 @@
+#include <iostream>
+#include <string>
+#include <vector>
+using namespace std;
+
+vector<string> tokens;
+int pos = 0;
+bool match(string a) {
+    if (pos < tokens.size() && tokens[pos] == a) {
+        pos++;
+        return true;
+    }
+    return false;
+}
+
+bool ident() {
+    return match("suma") || match("total") || match("resta");
+}
+
+bool isNumber(string s) {
+    try {
+        int n = stoi(s);
+        return n >= 0 && n <= 10;
+    }
+    catch (...) {
+        return false;
+    }
+}
+
+bool expr();
+bool term();
+bool factor();
+bool factor() {
+    int start = pos;
+
+    if (ident()) 
+      return true;
+    if (pos < tokens.size() && isNumber(tokens[pos])) {
+        pos++;
+        return true;
+    }
+    if (match("(")) {
+        if (expr() && match(")")) 
+          return true;
+    }
+    pos = start;
+    return false;
+}
+
+bool term() {
+    int start = pos;
+
+    if (factor()) {
+        if (match("*") && factor()) 
+          return true;
+    }
+    pos = start;
+    if (factor()) {
+        if (match("/") && factor()) 
+          return true;
+    }
+    pos = start;
+
+    if (factor()) 
+      return true;
+
+    return false;
+}
+
+bool expr() {
+    int start = pos;
+
+
+    if (term()) {
+        if (match("+") && term()) 
+          return true;
+    }
+    pos = start;
+
+    if (term()) {
+        if (match("-") && term()) 
+          return true;
+    }
+    pos = start;
+
+    if (term()) 
+      return true;
+
+    return false;
+}
+
+int main() {
+    string input;
+    getline(cin, input);
+
+    string aux = "";
+    for (char c : input) {
+        if (c == ' ') {
+            if (!aux.empty()) {
+                tokens.push_back(aux);
+                aux = "";
+            }
+        }
+        else {
+            aux += c;
+        }
+    }
+    if (!aux.empty()) 
+        tokens.push_back(aux);
+
+    if (expr() && pos == tokens.size()) {
+        cout << "si pertenece\n";
+    }
+    else {
+        cout << "no pertenece\n";
+    }
+    return 0;
+}
+
