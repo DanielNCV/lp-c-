@@ -17,7 +17,7 @@ bool ident() {
     return match("suma") || match("total") || match("resta");
 }
 
-bool isNumber(string s) {
+bool vernum(string s) {
     try {
         int n = stoi(s);
         return n >= 0 && n <= 10;
@@ -32,16 +32,14 @@ bool term();
 bool factor();
 bool factor() {
     int start = pos;
-
-    if (ident()) 
-      return true;
-    if (pos < tokens.size() && isNumber(tokens[pos])) {
+    if (ident()) return true;
+    if (pos < tokens.size() && vernum(tokens[pos])) {
         pos++;
         return true;
     }
     if (match("(")) {
         if (expr() && match(")")) 
-          return true;
+            return true;
     }
     pos = start;
     return false;
@@ -52,17 +50,16 @@ bool term() {
 
     if (factor()) {
         if (match("*") && factor()) 
-          return true;
+            return true;
     }
     pos = start;
     if (factor()) {
         if (match("/") && factor()) 
-          return true;
+            return true;
     }
     pos = start;
-
     if (factor()) 
-      return true;
+        return true;
 
     return false;
 }
@@ -73,18 +70,17 @@ bool expr() {
 
     if (term()) {
         if (match("+") && term()) 
-          return true;
+            return true;
     }
     pos = start;
 
     if (term()) {
         if (match("-") && term()) 
-          return true;
+            return true;
     }
     pos = start;
-
     if (term()) 
-      return true;
+        return true;
 
     return false;
 }
@@ -103,11 +99,11 @@ int main() {
         }
         else {
             aux += c;
+
         }
     }
     if (!aux.empty()) 
         tokens.push_back(aux);
-
     if (expr() && pos == tokens.size()) {
         cout << "si pertenece\n";
     }
